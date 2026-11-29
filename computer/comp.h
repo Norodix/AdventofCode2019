@@ -30,6 +30,7 @@ int parse_memory(char* str);
 void init_computer(computer *c);
 int ring_push(ringbuffer *r, int64_t v);
 int64_t ring_pop(ringbuffer *r, int64_t *v);
+int64_t is_ring_empty(ringbuffer *r);
 void dump_buffer(ringbuffer *r);
 void process(computer*);
 void disas_prog(computer*, int len);

@@ -50,6 +50,14 @@ int64_t ring_pop(ringbuffer *r, int64_t *v)
     }
 }
 
+int64_t is_ring_empty(ringbuffer *r) {
+    if (r->read_index >= r->write_index)
+    {
+        return 1;
+    }
+    return 0;
+}
+
 void dump_buffer(ringbuffer *r) {
     printf("buffer %d - %d\n{", r->read_index, r->write_index);
     for(int j = r->read_index; j < r->write_index; j++) {
