@@ -19,6 +19,10 @@ for line in io.lines() do
 end
 local results = {}
 
+local mod = function(a, m)
+	return (a + m) % m
+end
+
 -- This sort of operation always results in a form like a*x+b where x is the base number, a and b come form the input
 -- b can be calculated if we set x to 0
 -- a can be calculated if we set x to 1 and subtract b from the result
@@ -38,9 +42,9 @@ local iterate_testnum = function(n, num_cards)
 			local val = tonumber(string.sub(line, to + 1, -1))
 			n = n * val
 		end
-		n = n % num_cards
+		n = mod(n, num_cards)
 	end
-	return n % num_cards
+	return mod(n, num_cards)
 end
 
 if test_run then
@@ -66,17 +70,21 @@ modexp = function(x, n, m)
 		return 1
 	end
 	local is_odd = n % 2
-	local x2 = (x * x) % m
+	local x2 = mod(x * x, m)
 	if is_odd == zero then
 		return modexp(x2, n / 2, m)
 	else
 		local y = x * modexp(x2, (n - 1) / 2, m)
-		y = y % m
+		y = mod(y, m)
 		return y
 	end
 end
 
 if test_run then
+	print("Test modular exponentiation, expected output is 2")
+	print(modexp(2, 1, 1000), "\n\n")
+	print("Test modular exponentiation, expected output is 1")
+	print(modexp(2, 0, 1000), "\n\n")
 	print("Test modular exponentiation, expected output is 24")
 	print(modexp(2, 10, 1000), "\n\n")
 end
@@ -105,7 +113,7 @@ local mult_mod_inverse = function(a, m)
 	a = BigNum.new(a)
 	m = BigNum.new(m)
 	local ret = exteuclid(a, m)
-	ret = (ret + m) % m
+	ret = mod(ret, m)
 	return ret
 end
 
@@ -127,35 +135,81 @@ function geosum(a, n, m)
 	n = BigNum.new(n)
 	m = BigNum.new(m)
 	if n == zero then return 1 end
+	if n == one then return 1 end
 	if n == BigNum.new(2) then return (1 + a) % m end
+	if n == BigNum.new(3) then return (1 + a + a * a) % m end
 	local a2 = (a * a) % m
 	local an1 = modexp(a, n - 1, m)
 	if n % 2 == one then
-		return (an1 + (1 + a) * geosum(a2, (n - 1) / 2, m)) % m
+		local ret = (an1 + (1 + a) * geosum(a2, (n - 1) / 2, m))
+		return mod(ret, m)
 	else
-		return ((1 + a) * geosum(a2, n / 2, m)) % m
+		local ret = ((1 + a) * geosum(a2, n / 2, m))
+		return mod(ret, m)
 	end
 end
 
 if test_run then
 	print("Test geometric sum, expected output is 11")
 	print(geosum(10, 4, 100), "\n\n")
+	print("Test geometric sum, expected output is 111")
+	print(geosum(10, 3, 10000000), "\n\n")
+	print("Test geometric sum, expected output is 1111")
+	print(geosum(10, 4, 10000000), "\n\n")
+	print("Test geometric sum, expected output is 11111")
+	print(geosum(10, 5, 10000000), "\n\n")
+	print("Test geometric sum, expected output is 111111")
+	print(geosum(10, 6, 10000000), "\n\n")
+end
+
+local get_card_at_pos_single = function(pos, num_cards)
+	local p = BigNum.new(pos)
+	local b = BigNum.new(iterate_testnum(0, num_cards))
+	local a = BigNum.new(iterate_testnum(1, num_cards) - b)
+	local m = BigNum.new(num_cards)
+	a = mod(a, m)
+	b = mod(b, m)
+	local ainv = mult_mod_inverse(a, m)
+	return mod(mod(p - b, m) * ainv, m)
+end
+
+if test_run then
+	print("Test inverse operation once, expected output is 2019")
+	print(get_card_at_pos_single(8191, 10007), "\n\n")
 end
 
 local get_card_at_pos = function(pos, repcount, num_cards)
+	local p = BigNum.new(pos)
 	local b = BigNum.new(iterate_testnum(0, num_cards))
 	local a = BigNum.new(iterate_testnum(1, num_cards) - b)
 	local n = BigNum.new(repcount)
 	local m = BigNum.new(num_cards)
+	a = mod(a, m)
+	b = mod(b, m)
 
+	print("a: ", a)
+	print("b: ", b)
+	print("n: ", n)
+	print("m: ", m)
 	local an = modexp(a, n, m)
-	local an_inv = mult_mod_inverse(an, m)
+	print("an: ", an)
 	local s = geosum(a, n, m)
-	local x = an_inv * (pos - s * b)
-	return x % num_cards
+	print("s: ", s)
+	local an_inv = mult_mod_inverse(an, m)
+	local x = an_inv * mod(p - mod(s * b, m), m)
+	return mod(x, m)
 end
 
-pos = 2019
-pos = iterate_testnum(pos, 10007)
-print(pos)
-print(get_card_at_pos(pos, 1, 10007))
+
+-- TODO do a solver for a single iteration
+-- If my theory about ax+b form is correct then these two calculations should be equal
+if test_run then
+	local bt = BigNum.new(iterate_testnum(0, 10007))
+	local at = BigNum.new((iterate_testnum(1, 10007) - bt) + 10007)
+	at = at % 10007
+	print("Direct iteration: ", iterate_testnum(2019, 10007))
+	print("calculation: ", (at * 2019 + bt) % 10007)
+end
+
+
+print(get_card_at_pos(2020, repcount, num_cards))
