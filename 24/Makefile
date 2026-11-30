@@ -23,3 +23,6 @@ part1: $(OBJ) part1.o
 
 test1: part1
 	./part1 example
+
+test2: part2
+	./part2 example
