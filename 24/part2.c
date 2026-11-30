@@ -96,10 +96,10 @@ int get_bug_count(char* tiles, int r, int c, int layer, char dir) {
         return get_bug_count(tiles, 2, 3, layer-1, dir);
     }
     if (r < 0) {
-        return get_bug_count(tiles, 1, 3, layer-1, dir);
+        return get_bug_count(tiles, 1, 2, layer-1, dir);
     }
     if (c < 0) {
-        return get_bug_count(tiles, 3, 1, layer-1, dir);
+        return get_bug_count(tiles, 2, 1, layer-1, dir);
     }
     if (c==2 && r==2) {
         return get_bug_count_edge(tiles, layer+1, dir);
@@ -162,16 +162,18 @@ int main(int argc, char** argv) {
 
     int minutes = 0;
 
-    for(int i = 0; i < 5; i++) {
+    for(int i = 0; i < 100; i++) {
         minutes++;
         evolve(tilesA, tilesB);
-        printf("After minute %d\n", minutes);
-        print_tiles(tilesB, layers/2);
         minutes++;
         evolve(tilesB, tilesA);
-        printf("After minute %d\n", minutes);
-        print_tiles(tilesA, layers/2);
     }
+
+    uint64_t total_bugs = 0;
+    for(int i = 0; i < sizeof(tilesA); i++) {
+        total_bugs += (tilesA[i] == '#') ? 1 : 0;
+    }
+    printf("Total bugs at the end: %ld\n", total_bugs);
 
     return 0;
 }
