@@ -9,9 +9,7 @@ ifdef DBG
 	DEF += -DDEBUG_INST
 endif
 
-all: part1 part2
-
-part2: $(OBJ) part2.o
+all: part1
 
 part1: $(OBJ) part1.o
 
